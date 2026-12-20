@@ -1,0 +1,20 @@
+<svg viewBox="0 0 640 460" role="img" aria-label="Animated travel plan on grid paper: a dashed route draws between three pinned cities, a paper plane flies along it and a packing list gets ticked">
+<text x="40" y="70" font-family="Fraunces, Georgia, serif" font-size="32" fill="#292622">Lisbon to Porto</text>
+<text x="40" y="104" font-family="Caveat, cursive" font-size="24" fill="#782F40">5 days, slow and sunny</text>
+<path d="M110 330 C 170 230, 260 300, 320 220 S 470 140, 540 180" fill="none" stroke="#E6DCCB" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"></path>
+<path class="route" d="M110 330 C 170 230, 260 300, 320 220 S 470 140, 540 180" fill="none" stroke="#782F40" stroke-width="3" stroke-dasharray="10 8" stroke-linecap="round"></path>
+<g fill="#782F40"><circle cx="110" cy="330" r="9"></circle><circle cx="320" cy="220" r="9"></circle><circle cx="540" cy="180" r="9"></circle></g>
+<g fill="#FFFCF5"><circle cx="110" cy="330" r="3.5"></circle><circle cx="320" cy="220" r="3.5"></circle><circle cx="540" cy="180" r="3.5"></circle></g>
+<g font-family="Caveat, cursive" font-size="22" fill="#292622"><text x="74" y="366">Lisbon</text><text x="296" y="258">Coimbra</text><text x="516" y="150">Porto</text></g>
+<g class="tplane"><path d="M0 0 L30 -10 L16 12 L12 4 Z" fill="#FFFCF5" stroke="#292622" stroke-width="1.6" stroke-linejoin="round"></path></g>
+<g class="twinkle"><circle cx="560" cy="70" r="22" fill="#FFD23F"></circle></g>
+<g stroke="#FFD23F" stroke-width="3" stroke-linecap="round"><line x1="560" y1="30" x2="560" y2="38"></line><line x1="600" y1="70" x2="592" y2="70"></line><line x1="520" y1="70" x2="528" y2="70"></line><line x1="588" y1="42" x2="582" y2="48"></line></g>
+<rect x="400" y="300" width="200" height="130" fill="#F5F0E6" stroke="#747B58" stroke-dasharray="4 4"></rect>
+<text x="418" y="330" font-family="DM Sans, sans-serif" font-size="12" letter-spacing="1.5" fill="#565C40">PACK</text>
+<g font-family="DM Sans, sans-serif" font-size="15" fill="#292622">
+<rect x="418" y="344" width="14" height="14" fill="none" stroke="#565C40" stroke-width="1.4"></rect><path class="tick" style="animation-delay: 0s" d="M421 351 l3 4 l7 -9" fill="none" stroke="#782F40" stroke-width="2"></path><text x="442" y="356">Passport</text>
+<rect x="418" y="370" width="14" height="14" fill="none" stroke="#565C40" stroke-width="1.4"></rect><path class="tick" style="animation-delay: .6s" d="M421 377 l3 4 l7 -9" fill="none" stroke="#782F40" stroke-width="2"></path><text x="442" y="382">Sunscreen</text>
+<rect x="418" y="396" width="14" height="14" fill="none" stroke="#565C40" stroke-width="1.4"></rect><text x="442" y="408">Camera</text>
+</g>
+<g transform="rotate(-10 140 420)"><circle cx="140" cy="420" r="30" fill="none" stroke="#747B58" stroke-width="2"></circle><circle cx="140" cy="420" r="24" fill="none" stroke="#747B58" stroke-width="1" stroke-dasharray="2 3"></circle><text x="140" y="426" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-size="16" fill="#565C40">MAY</text></g>
+</svg>

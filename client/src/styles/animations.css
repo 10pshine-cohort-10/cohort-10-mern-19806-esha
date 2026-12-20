@@ -1,0 +1,38 @@
+/* Illustration animations from the approved design. All stop under reduced motion. */
+@keyframes draw{from{stroke-dashoffset:420}to{stroke-dashoffset:0}}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes cyc{0%{opacity:0}3%,25%{opacity:1}28%,100%{opacity:0}}
+@keyframes write{0%,4%{transform:scaleX(0)}40%,100%{transform:scaleX(1)}}
+@keyframes pen{0%,4%{transform:translateX(-300px)}40%{transform:translateX(0)}50%,100%{transform:translate(110px,-60px)}}
+@keyframes tick{0%,45%{stroke-dashoffset:30}55%,100%{stroke-dashoffset:0}}
+@keyframes slot{0%,58%{transform:translateY(-70px);opacity:0}72%,100%{transform:none;opacity:1}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes hpen{0%,4%{transform:translate(-190px,-150px)}40%{transform:translate(0,-60px)}60%,100%{transform:none}}
+.float{animation:float 6s ease-in-out infinite}.float2{animation:float 7s ease-in-out 1.5s infinite}.hpen{animation:hpen 6s ease-in-out infinite both}
+@keyframes hl{from{transform:rotate(-1.5deg) scaleX(0)}to{transform:rotate(-1.5deg) scaleX(1)}}
+@keyframes fly{0%{transform:translate(-160px,40px) rotate(6deg)}50%{transform:translate(48vw,-30px) rotate(-8deg)}100%{transform:translate(105vw,60px) rotate(10deg)}}
+@keyframes tw{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.3) rotate(20deg)}}
+@keyframes sw{0%,100%{transform:rotate(0)}50%{transform:rotate(-4deg)}}
+.hl{transform-origin:left;animation:hl 1.1s cubic-bezier(.6,.1,.3,1) .7s both}
+.plane{animation:fly 16s linear infinite}
+.twinkle,.twinkle2{transform-box:fill-box;transform-origin:center;animation:tw 3s ease-in-out infinite}.twinkle2{animation-delay:1.4s}
+.floatA{animation:float 7s ease-in-out infinite}.floatB{animation:float 8s ease-in-out 1s infinite}.floatC{animation:float 6s ease-in-out .5s infinite}
+.sticky{transform-box:fill-box;transform-origin:top center;animation:sw 4s ease-in-out infinite}
+@keyframes route{from{stroke-dashoffset:540}to{stroke-dashoffset:0}}
+@keyframes tplane{0%{transform:translate(110px,330px) rotate(-30deg)}33%{transform:translate(320px,220px) rotate(-20deg)}66%{transform:translate(460px,160px) rotate(0deg)}100%{transform:translate(540px,180px) rotate(15deg)}}
+@keyframes steam{0%{transform:translateY(6px);opacity:0}40%{opacity:1}100%{transform:translateY(-14px);opacity:0}}
+@keyframes strike{0%,50%{transform:scaleX(0)}60%,100%{transform:scaleX(1)}}
+@keyframes drop{0%,30%{transform:translateY(-60px);opacity:0}50%{transform:translateY(14px);opacity:1}58%{transform:translateY(8px)}100%{transform:translateY(14px);opacity:1}}
+.route{stroke-dasharray:540;animation:route 5s ease-in-out infinite alternate}
+.tplane{animation:tplane 5s ease-in-out infinite alternate;transform:translate(540px,180px) rotate(15deg)}
+.steam{animation:steam 2.6s ease-out infinite}
+.strike{transform-box:fill-box;transform-origin:left;animation:strike 6s ease-out infinite both}
+.drop{animation:drop 6s ease-in infinite both;transform:translateY(14px)}
+.ink-line{stroke-dasharray:420;animation:draw 2.4s ease-out .4s both}
+.rise{animation:rise .9s ease-out both}
+.cyc{animation:cyc 12s linear infinite both}
+.wr{transform-box:fill-box;transform-origin:left;animation:write 6s ease-in-out infinite both}
+.pen{animation:pen 6s ease-in-out infinite both}
+.tick{stroke-dasharray:30;animation:tick 6s ease-out infinite both}
+.slot{animation:slot 6s ease-out infinite both}
+@media (prefers-reduced-motion: reduce){.route,.tplane,.steam,.strike,.drop,.hl,.plane,.twinkle,.twinkle2,.floatA,.floatB,.floatC,.sticky,.float,.float2,.hpen,.ink-line,.rise,.cyc,.wr,.pen,.tick,.slot{animation:none}}
