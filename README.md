@@ -1,22 +1,65 @@
-# margin.
+<p align="center">
+  <img src="docs/logo.svg" width="88" alt="margin. logo">
+</p>
 
-**Make room for thought.** A writing studio for your notes, built as the capstone project for the
-10Pearls SHINE Cohort 10 MERN (Node.js + React.js) internship by Esha Ashfaq.
+<h1 align="center">margin.</h1>
 
-Write on lined, dotted, grid or blank paper, keep every note on a shelf that is only yours, and find any page in a second.
+<p align="center"><strong>Make room for thought.</strong><br>
+A writing studio for your notes, with real paper feel.</p>
+
+<p align="center">
+  <img alt="React" src="https://img.shields.io/badge/React-19-782F40?style=flat-square">
+  <img alt="Node.js" src="https://img.shields.io/badge/Node.js-Express-747B58?style=flat-square">
+  <img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL-18-292622?style=flat-square">
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-5A2230?style=flat-square">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-67%20passing-FFD23F?style=flat-square">
+</p>
+
+![margin. landing page](docs/screenshots/landing.png)
+
+margin. is a full stack notes app built as the capstone project for the **10Pearls SHINE Cohort 10**
+MERN + Node.js internship. Write on lined, dotted, grid or blank paper, keep every note on a shelf
+that is only yours, and find any page in a second.
+
+## Screenshots
+
+| Bookshelf | Writing studio |
+| --- | --- |
+| ![Bookshelf with shelves, favourites and search](docs/screenshots/bookshelf.png) | ![Writing studio with rich text on lined paper](docs/screenshots/studio.png) |
+| **Your bookshelf:** shelves, favourites, search and a shelf of note spines | **The writing studio:** headings, lists, checklists and quotes on lined paper |
+| ![Log in page](docs/screenshots/login.png) | ![A trip plan on grid paper](docs/screenshots/studio-grid.png) |
+| **Log in and sign up** with friendly, instant checks | **Four paper styles** and five ready templates |
+
+<p align="center">
+  <img src="docs/screenshots/use-cases.png" width="820" alt="Use cases: plan your vacation, daily journaling, grocery list">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/mobile.png" width="260" alt="margin. on a phone">
+  <br><em>Works on phones too</em>
+</p>
 
 ## Features
 
-* Sign up, log in and log out, with a secure httpOnly cookie
-* Each user only ever sees their own notes
+**Notes**
 * Create, read, update and delete notes
-* Rich text: headings, bold, italic, underline, strikethrough, lists, checklists, quotes, undo and redo
-* Four paper styles and five templates (journal, meeting, trip, groceries, study plan)
-* Bookshelf with shelves, favourites and search
-* Pino logging for requests, errors and user activity (passwords, tokens and note text are never logged)
+* Rich text: headings, bold, italic, underline, strikethrough, bullet and numbered lists, checklists, quotes, undo and redo
+* Lined, dotted, grid and blank paper
+* Templates: daily journal, meeting notes, trip plan, grocery list, study plan
+* Shelves, favourites and search across every page
+* Save with the button or Ctrl + S, with a warning before leaving unsaved changes
+
+**Security**
+* Sign up, log in and log out with a JWT in an httpOnly cookie
+* Passwords hashed with bcrypt, never returned or logged
+* Every note query is checked against its owner; someone else's note returns 404
+* Input validation with zod, rate limited login, helmet and a strict CORS list
+
+**Quality**
+* Pino logging for requests, responses, errors and user activity, with passwords, tokens and note text redacted
 * One global error handler with clear, friendly messages
-* Tests: Mocha + Chai on the server, Jest + React Testing Library on the client
-* SonarQube settings for code quality
+* 39 server tests (Mocha, Chai, Supertest) and 28 client tests (Jest, React Testing Library)
+* SonarQube settings and CodeRabbit reviews on pull requests
 
 ## Tech stack
 
@@ -24,10 +67,23 @@ Write on lined, dotted, grid or blank paper, keep every note on a shelf that is 
 | --- | --- |
 | Client | React, Vite, TypeScript, React Router, TipTap |
 | Server | Node.js, Express, TypeScript, zod, bcrypt, JSON Web Tokens, helmet |
-| Database | PostgreSQL (plain SQL with the `pg` package) |
+| Database | PostgreSQL with plain parameterised SQL (`pg`) |
 | Logging | Pino, pino-http |
 | Testing | Mocha, Chai, Supertest, c8 (server); Jest, React Testing Library (client) |
-| Quality | SonarQube or SonarCloud, CodeRabbit reviews on pull requests |
+| Quality | SonarQube or SonarCloud, CodeRabbit |
+
+## How it is built
+
+```
+Browser (React)  ──/api──▶  Express routes ─▶ controllers ─▶ services ─▶ repositories ─▶ PostgreSQL
+                              │                                │
+                              ├─ auth guard (JWT cookie)       └─ ownership checks
+                              ├─ zod validation
+                              ├─ Pino request logging
+                              └─ global error handler
+```
+
+Each layer only talks to the one below it, and SQL lives only in the repositories.
 
 ## Run it on your computer (Windows, macOS or Linux)
 
@@ -129,3 +185,8 @@ sonar-project.properties
 `main` is stable, `develop` is where work comes together, and every change arrives through a
 `feature/`, `fix/`, `docs/`, `test/` or `chore/` branch and a pull request into `develop`,
 reviewed by CodeRabbit.
+
+## Author
+
+Built by **Esha Ashfaq** ([GitHub](https://github.com/EshaAshfaq-ITstudent) · [LinkedIn](https://linkedin.com/in/eshaa-ashfaq))
+for the 10Pearls SHINE Cohort 10 internship.
