@@ -1,0 +1,14 @@
+{
+  "name": "margin",
+  "private": true,
+  "description": "margin. Make room for thought. A full stack notes app (React, Node, PostgreSQL).",
+  "scripts": {
+    "install:all": "npm --prefix server install && npm --prefix client install",
+    "setup:db": "npm --prefix server run migrate && npm --prefix server run seed",
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "test": "npm --prefix server test && npm --prefix client test",
+    "coverage": "npm --prefix server run coverage && npm --prefix client run coverage",
+    "build": "npm --prefix server run build && npm --prefix client run build"
+  }
+}
