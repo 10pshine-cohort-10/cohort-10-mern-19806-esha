@@ -110,7 +110,6 @@ Current results: **server 39 passing**, **client 28 passing**.
 client/   React app (landing, auth, bookshelf, studio, profile)
 server/   Express API (routes → controllers → services → repositories)
 sonar-project.properties
-AGENTS.md / CLAUDE.md   project rules and decisions
 ```
 
 ## API
