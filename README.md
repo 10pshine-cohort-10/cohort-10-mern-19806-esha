@@ -121,7 +121,7 @@ npm run install:all
 npm run setup:db
 ```
 
-`setup:db` creates the tables and a demo account: **demo@margin.app** / **margin123**.
+`setup:db` creates the tables and a demo account, **demo@margin.app**. Set its password with `DEMO_PASSWORD` in `server/.env`, or leave it empty and a random one is printed in the terminal.
 
 ### 4. Start the app
 

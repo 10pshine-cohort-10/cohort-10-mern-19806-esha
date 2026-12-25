@@ -1,11 +1,19 @@
+import { randomBytes } from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import { pool } from './pool';
 import { createUserRepository } from '../repositories/userRepository';
 import { createNoteService } from '../services/noteService';
 import { createNoteRepository } from '../repositories/noteRepository';
 
-/** Creates a demo account with a few notes, so the app has something to show. */
-const DEMO = { name: 'Demo Writer', email: 'demo@margin.app', password: 'margin123' };
+/**
+ * Creates a demo account with a few notes, so the app has something to show.
+ * The password comes from DEMO_PASSWORD in .env; without it a random one is made and printed once.
+ */
+const DEMO = {
+  name: 'Demo Writer',
+  email: 'demo@margin.app',
+  password: process.env.DEMO_PASSWORD || randomBytes(6).toString('base64url'),
+};
 
 const p = (text: string) => ({ type: 'paragraph', content: [{ type: 'text', text }] });
 const h = (level: number, text: string) => ({ type: 'heading', attrs: { level }, content: [{ type: 'text', text }] });

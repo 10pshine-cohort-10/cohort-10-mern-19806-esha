@@ -68,3 +68,13 @@ describe('AuthPage', () => {
     expect(JSON.parse(String(signupCall?.[1]?.body))).toEqual({ name: 'Esha', email: 'esha@margin.app', password: 'notes2026' });
   });
 });
+
+describe('looksLikeEmail', () => {
+  it('accepts normal emails and rejects broken ones', () => {
+    const { looksLikeEmail } = jest.requireActual('../features/auth/AuthPage');
+    expect(looksLikeEmail('esha@margin.app')).toBe(true);
+    for (const bad of ['', 'esha', '@margin.app', 'esha@', 'esha@margin', 'esha@margin.', 'a@b@c.com', 'es ha@margin.app']) {
+      expect(looksLikeEmail(bad)).toBe(false);
+    }
+  });
+});
