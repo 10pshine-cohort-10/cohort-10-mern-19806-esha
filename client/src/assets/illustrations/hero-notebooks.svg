@@ -1,0 +1,54 @@
+<svg viewBox="0 0 900 500" role="img" aria-label="A stack of notebooks: an olive and a wine notebook behind an open lined page with handwritten notes, a checklist, a pen and a yellow sticky note">
+<g class="floatA"><g transform="rotate(-11 300 320)">
+<rect x="110" y="110" width="380" height="390" rx="10" fill="#5E6447"></rect>
+<rect x="100" y="104" width="380" height="390" rx="10" fill="#747B58"></rect>
+<rect x="128" y="170" width="120" height="56" rx="3" fill="#F5F0E6"></rect>
+<text x="188" y="206" text-anchor="middle" font-family="Caveat, cursive" font-size="28" fill="#292622">notes</text>
+<rect x="150" y="104" width="10" height="390" fill="#292622" opacity="0.35"></rect>
+</g></g>
+<g class="floatB"><g transform="rotate(9 640 300)">
+<rect x="430" y="80" width="380" height="400" rx="10" fill="#5A2230"></rect>
+<rect x="420" y="72" width="380" height="400" rx="10" fill="#782F40"></rect>
+<rect x="772" y="72" width="12" height="400" fill="#292622" opacity="0.45"></rect>
+<rect x="642" y="140" width="124" height="58" rx="3" fill="#F5F0E6"></rect>
+<text x="704" y="178" text-anchor="middle" font-family="Caveat, cursive" font-size="28" fill="#782F40">ideas</text>
+<circle cx="740" cy="410" r="16" fill="#FFD23F"></circle>
+<text x="740" y="416" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-size="16" font-style="italic" fill="#292622">m</text>
+</g></g>
+<g class="floatC">
+<rect x="262" y="52" width="420" height="440" rx="4" fill="#E2D9C6"></rect>
+<rect x="250" y="40" width="420" height="440" rx="4" fill="#FFFCF5" stroke="#D9D0BD"></rect>
+<g stroke="#E0D6C4"><line x1="250" y1="112" x2="670" y2="112"></line><line x1="250" y1="146" x2="670" y2="146"></line><line x1="250" y1="180" x2="670" y2="180"></line><line x1="250" y1="214" x2="670" y2="214"></line><line x1="250" y1="248" x2="670" y2="248"></line><line x1="250" y1="282" x2="670" y2="282"></line><line x1="250" y1="316" x2="670" y2="316"></line><line x1="250" y1="350" x2="670" y2="350"></line><line x1="250" y1="384" x2="670" y2="384"></line><line x1="250" y1="418" x2="670" y2="418"></line><line x1="250" y1="452" x2="670" y2="452"></line></g>
+<line x1="312" y1="40" x2="312" y2="480" stroke="#782F40" stroke-width="1.5"></line>
+<g fill="#F5F0E6" stroke="#292622" stroke-width="2"><circle cx="290" cy="40" r="7"></circle><circle cx="330" cy="40" r="7"></circle><circle cx="370" cy="40" r="7"></circle><circle cx="410" cy="40" r="7"></circle><circle cx="450" cy="40" r="7"></circle><circle cx="490" cy="40" r="7"></circle><circle cx="530" cy="40" r="7"></circle><circle cx="570" cy="40" r="7"></circle><circle cx="610" cy="40" r="7"></circle><circle cx="650" cy="40" r="7"></circle></g>
+<text x="330" y="104" font-family="Fraunces, Georgia, serif" font-size="28" fill="#292622">Sunday thoughts</text>
+<g class="wr">
+<text x="330" y="172" font-family="Caveat, cursive" font-size="26" fill="#4A453E">finish the API routes</text>
+<text x="330" y="206" font-family="Caveat, cursive" font-size="26" fill="#4A453E">read two chapters</text>
+<text x="330" y="240" font-family="Caveat, cursive" font-size="26" fill="#4A453E">call home after class</text>
+</g>
+<path class="ink-line" d="M330 252 C 380 262, 450 244, 520 254" fill="none" stroke="#782F40" stroke-width="2.5" stroke-linecap="round"></path>
+<text x="276" y="172" font-family="Caveat, cursive" font-size="26" fill="#782F40">!</text>
+<rect x="330" y="290" width="230" height="104" rx="2" fill="#F5F0E6" stroke="#747B58" stroke-dasharray="4 4"></rect>
+<text x="348" y="322" font-family="DM Sans, sans-serif" font-size="13" fill="#565C40" letter-spacing="1.5">CHECKLIST</text>
+<rect x="348" y="336" width="16" height="16" fill="none" stroke="#565C40" stroke-width="1.5"></rect>
+<path class="tick" d="M351 344 l4 4 l8 -10" fill="none" stroke="#782F40" stroke-width="2.2"></path>
+<text x="374" y="349" font-family="DM Sans, sans-serif" font-size="15" fill="#292622">Design the shelf</text>
+<rect x="348" y="364" width="16" height="16" fill="none" stroke="#565C40" stroke-width="1.5"></rect>
+<text x="374" y="377" font-family="DM Sans, sans-serif" font-size="15" fill="#292622">Write the tests</text>
+</g>
+<g class="sticky"><g transform="rotate(7 640 140)">
+<rect x="576" y="92" width="132" height="104" fill="#FFD23F"></rect>
+<rect x="612" y="84" width="60" height="16" fill="#F5F0E6" opacity="0.75"></rect>
+<text x="592" y="134" font-family="Caveat, cursive" font-size="28" fill="#292622">big idea!</text>
+<text x="592" y="166" font-family="Caveat, cursive" font-size="20" fill="#782F40">write it down</text>
+</g></g>
+<g class="hpen"><g transform="translate(590 430) rotate(-34)">
+<rect x="0" y="-8" width="180" height="16" rx="8" fill="#292622"></rect>
+<rect x="150" y="-8" width="30" height="16" rx="3" fill="#782F40"></rect>
+<rect x="120" y="-8" width="6" height="16" fill="#FFD23F"></rect>
+<path d="M0 -8 L -30 0 L 0 8 Z" fill="#B9A98A"></path>
+</g></g>
+<g class="twinkle"><path d="M196 70 L200 82 L212 86 L200 90 L196 102 L192 90 L180 86 L192 82 Z" fill="#FFD23F" stroke="#292622" stroke-width="1.5" stroke-linejoin="round"></path></g>
+<g class="twinkle2"><circle cx="806" cy="40" r="7" fill="none" stroke="#782F40" stroke-width="2"></circle><circle cx="830" cy="66" r="4" fill="#FFD23F"></circle></g>
+</svg>

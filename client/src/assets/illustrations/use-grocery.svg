@@ -1,0 +1,15 @@
+<svg viewBox="0 0 440 200" role="img" aria-label="Animated grocery list on dotted paper: items get ticked and crossed out while a tomato drops into a basket">
+<text x="32" y="44" font-family="Fraunces, Georgia, serif" font-size="22" fill="#292622">Groceries</text>
+<g font-family="Caveat, cursive" font-size="24" fill="#292622">
+<rect x="32" y="66" width="14" height="14" fill="none" stroke="#565C40" stroke-width="1.4"></rect><path class="tick" d="M35 73 l3 4 l7 -9" fill="none" stroke="#782F40" stroke-width="2"></path><text x="56" y="80">eggs</text><rect class="strike" x="54" y="72" width="46" height="2" fill="#782F40"></rect>
+<rect x="32" y="98" width="14" height="14" fill="none" stroke="#565C40" stroke-width="1.4"></rect><path class="tick" style="animation-delay: .8s" d="M35 105 l3 4 l7 -9" fill="none" stroke="#782F40" stroke-width="2"></path><text x="56" y="112">milk</text><rect class="strike" style="animation-delay: .8s" x="54" y="104" width="44" height="2" fill="#782F40"></rect>
+<rect x="32" y="130" width="14" height="14" fill="none" stroke="#565C40" stroke-width="1.4"></rect><text x="56" y="144">tomatoes</text>
+<rect x="32" y="162" width="14" height="14" fill="none" stroke="#565C40" stroke-width="1.4"></rect><text x="56" y="176">fresh bread</text>
+</g>
+<text x="190" y="144" font-family="Caveat, cursive" font-size="20" fill="#782F40" transform="rotate(-6 190 144)">ripe ones!</text>
+<g class="drop"><circle cx="350" cy="96" r="14" fill="#C2413B"></circle><path d="M344 84 q6 -6 12 0" fill="none" stroke="#747B58" stroke-width="3" stroke-linecap="round"></path></g>
+<path d="M300 110 L400 110 L388 176 L312 176 Z" fill="#B9A98A"></path>
+<path d="M314 110 C 314 70, 386 70, 386 110" fill="none" stroke="#8C7B5C" stroke-width="4"></path>
+<g stroke="#8C7B5C" stroke-width="1.5"><line x1="304" y1="132" x2="396" y2="132"></line><line x1="308" y1="154" x2="392" y2="154"></line></g>
+<rect x="326" y="102" width="20" height="14" rx="3" fill="#FFFCF5" stroke="#292622"></rect>
+</svg>

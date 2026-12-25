@@ -1,0 +1,37 @@
+<svg viewBox="0 0 560 300" aria-hidden="true" style="width: 100%; max-width: 560px; height: auto">
+<path d="M470 40 C 470 20, 500 10, 520 30" fill="none" stroke="#5A544B" stroke-width="5" stroke-linecap="round"></path>
+<line x1="470" y1="40" x2="470" y2="250" stroke="#5A544B" stroke-width="5"></line>
+<path d="M496 28 L 540 52 L 520 72 L 486 44 Z" fill="#782F40"></path>
+<path d="M512 64 L 470 140 L 560 140 Z" fill="#F5F0E6" opacity="0.08"></path>
+<rect x="452" y="246" width="38" height="8" rx="2" fill="#5A544B"></rect>
+<rect x="0" y="120" width="34" height="134" fill="#782F40"></rect>
+<rect x="6" y="140" width="22" height="2" fill="#C98A98"></rect>
+<rect x="38" y="96" width="28" height="158" fill="#747B58"></rect>
+<rect x="70" y="132" width="42" height="122" fill="#F5F0E6"></rect>
+<text x="0" y="0" transform="translate(96 240) rotate(-90)" font-family="Fraunces, Georgia, serif" font-size="13" fill="#292622">margin.</text>
+<rect x="116" y="108" width="24" height="146" fill="#B9A98A"></rect>
+<rect x="144" y="124" width="32" height="130" fill="#5A2230"></rect>
+<rect x="150" y="136" width="20" height="2" fill="#C98A98"></rect>
+<rect x="180" y="100" width="22" height="154" fill="#D8CFBE"></rect>
+<g transform="rotate(16 206 254)"><rect x="206" y="118" width="30" height="136" fill="#747B58" opacity="0.85"></rect></g>
+<rect x="262" y="214" width="120" height="16" fill="#B9A98A"></rect>
+<rect x="268" y="198" width="108" height="16" fill="#782F40"></rect>
+<rect x="258" y="230" width="128" height="24" fill="#F5F0E6"></rect>
+<line x1="262" y1="242" x2="382" y2="242" stroke="#D9D0BD"></line>
+<path d="M396 254 L 400 214 L 438 214 L 442 254 Z" fill="#B9A98A"></path>
+<path d="M408 214 C 404 190, 392 182, 384 176" fill="none" stroke="#747B58" stroke-width="3"></path>
+<path d="M418 214 C 418 186, 424 170, 432 160" fill="none" stroke="#747B58" stroke-width="3"></path>
+<path d="M428 214 C 434 196, 446 188, 456 186" fill="none" stroke="#747B58" stroke-width="3"></path>
+<ellipse cx="384" cy="176" rx="12" ry="6" fill="#747B58" transform="rotate(-30 384 176)"></ellipse>
+<ellipse cx="432" cy="160" rx="12" ry="6" fill="#747B58" transform="rotate(-60 432 160)"></ellipse>
+<ellipse cx="456" cy="186" rx="12" ry="6" fill="#747B58" transform="rotate(10 456 186)"></ellipse>
+<rect x="0" y="254" width="560" height="10" fill="#5A544B"></rect>
+<g transform="rotate(-6 300 110)">
+<rect x="256" y="58" width="170" height="104" fill="#F5F0E6"></rect>
+<line x1="256" y1="88" x2="426" y2="88" stroke="#E0D6C4"></line><line x1="256" y1="114" x2="426" y2="114" stroke="#E0D6C4"></line><line x1="256" y1="140" x2="426" y2="140" stroke="#E0D6C4"></line>
+<line x1="274" y1="58" x2="274" y2="162" stroke="#782F40"></line>
+<text x="284" y="108" font-family="Caveat, cursive" font-size="24" fill="#292622">your shelf</text>
+<text x="284" y="134" font-family="Caveat, cursive" font-size="24" fill="#782F40">is waiting</text>
+<rect x="320" y="50" width="40" height="14" fill="#B9A98A" opacity="0.8"></rect>
+</g>
+</svg>
