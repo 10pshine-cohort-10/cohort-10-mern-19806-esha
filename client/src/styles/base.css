@@ -37,6 +37,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 .btn-pop:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--ink); color: var(--ink); }
 .btn-pop:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); }
+.btn-pop:focus-visible { outline: 3px solid var(--wine); outline-offset: 4px; box-shadow: 4px 4px 0 var(--ink); }
 .btn-danger { border-color: var(--kraft); color: var(--wine); }
 .btn-danger:hover { background: #f3e4e4; }
 

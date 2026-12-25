@@ -113,7 +113,6 @@ export function LandingPage() {
           <nav className="footer-col" aria-label="Support">
             <p className="eyebrow">Support</p>
             <a href="mailto:hello@margin.app">Contact</a>
-            <a href="#uses">Help centre</a>
           </nav>
         </div>
         <div className="footer-bottom">
