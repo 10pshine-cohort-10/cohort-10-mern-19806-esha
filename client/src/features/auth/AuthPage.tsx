@@ -9,13 +9,20 @@ import deskShelf from '../../assets/illustrations/desk-shelf.svg?raw';
 type Mode = 'login' | 'signup';
 type Errors = Partial<Record<'name' | 'email' | 'password' | 'form', string>>;
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+/** A simple email check without a regular expression: one @, no spaces, and a dot inside the domain. */
+export function looksLikeEmail(value: string): boolean {
+  const at = value.indexOf('@');
+  if (at < 1 || at !== value.lastIndexOf('@') || /\s/.test(value)) return false;
+  const domain = value.slice(at + 1);
+  const dot = domain.lastIndexOf('.');
+  return dot > 0 && dot < domain.length - 1;
+}
 
 /** Checks the form in the browser first, so people get instant, friendly feedback. */
 export function validateAuthForm(mode: Mode, v: { name: string; email: string; password: string }): Errors {
   const errors: Errors = {};
   if (mode === 'signup' && !v.name.trim()) errors.name = 'Please tell us your name';
-  if (!EMAIL_RE.test(v.email.trim())) errors.email = 'Enter a valid email address';
+  if (!looksLikeEmail(v.email.trim())) errors.email = 'Enter a valid email address';
   if (mode === 'login') {
     if (!v.password) errors.password = 'Enter your password';
   } else if (v.password.length < 8) {
