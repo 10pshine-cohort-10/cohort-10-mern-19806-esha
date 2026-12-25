@@ -1,0 +1,54 @@
+<svg viewBox="0 0 960 520" role="img" aria-label="Animation: the paper changes between lined, dotted, grid and blank while a pen writes a note, ticks a checklist and the note is placed on a bookshelf">
+<defs>
+<pattern id="pl" width="40" height="32" patternUnits="userSpaceOnUse"><rect width="40" height="32" fill="#FFFCF5"></rect><line x1="0" y1="31.5" x2="40" y2="31.5" stroke="#E0D6C4"></line></pattern>
+<pattern id="pd" width="22" height="22" patternUnits="userSpaceOnUse"><rect width="22" height="22" fill="#FFFCF5"></rect><circle cx="11" cy="11" r="1.4" fill="#C7B99C"></circle></pattern>
+<pattern id="pg" width="22" height="22" patternUnits="userSpaceOnUse"><rect width="22" height="22" fill="#FFFCF5"></rect><path d="M22 0H0V22" fill="none" stroke="#E6DDCC"></path></pattern>
+</defs>
+<rect x="96" y="56" width="520" height="420" fill="#E6DECD"></rect>
+<rect x="84" y="44" width="520" height="420" fill="#FFFCF5" stroke="#D9D0BD"></rect>
+<rect x="84" y="44" width="520" height="420" fill="url(#pl)" style="opacity: 1" class="cyc"></rect>
+<rect x="84" y="44" width="520" height="420" fill="url(#pd)" style="opacity: 0; animation-delay: 3s" class="cyc"></rect>
+<rect x="84" y="44" width="520" height="420" fill="url(#pg)" style="opacity: 0; animation-delay: 6s" class="cyc"></rect>
+<line x1="150" y1="44" x2="150" y2="464" stroke="#782F40" stroke-width="1.5"></line>
+<g font-family="DM Sans, sans-serif" font-size="12" letter-spacing="1.5" font-weight="600">
+<rect x="500" y="62" width="84" height="26" fill="#292622"></rect>
+<text x="542" y="80" text-anchor="middle" fill="#F5F0E6" class="cyc" style="opacity: 1">LINED</text>
+<text x="542" y="80" text-anchor="middle" fill="#F5F0E6" class="cyc" style="opacity: 0; animation-delay: 3s">DOTTED</text>
+<text x="542" y="80" text-anchor="middle" fill="#F5F0E6" class="cyc" style="opacity: 0; animation-delay: 6s">GRID</text>
+<text x="542" y="80" text-anchor="middle" fill="#F5F0E6" class="cyc" style="opacity: 0; animation-delay: 9s">BLANK</text>
+</g>
+<text x="170" y="118" font-family="Fraunces, Georgia, serif" font-size="30" fill="#292622">Reading list</text>
+<g class="wr">
+<text x="170" y="182" font-family="Caveat, cursive" font-size="28" fill="#4A453E">two chapters before Friday</text>
+<text x="170" y="214" font-family="Caveat, cursive" font-size="28" fill="#4A453E">note every line that surprises me</text>
+<path d="M170 226 C 230 236, 320 218, 420 228" fill="none" stroke="#782F40" stroke-width="2.5" stroke-linecap="round"></path>
+</g>
+<g class="pen" style="transform: translate(110px, -60px)">
+<g transform="translate(440 232) rotate(-38)">
+<rect x="0" y="-7" width="150" height="14" rx="7" fill="#292622"></rect>
+<rect x="124" y="-7" width="26" height="14" rx="3" fill="#782F40"></rect>
+<path d="M0 -7 L -26 0 L 0 7 Z" fill="#B9A98A"></path>
+</g>
+</g>
+<g font-family="DM Sans, sans-serif" font-size="17" fill="#292622">
+<rect x="170" y="282" width="18" height="18" fill="none" stroke="#565C40" stroke-width="1.5"></rect>
+<path class="tick" d="M173 291 l5 5 l9 -11" fill="none" stroke="#782F40" stroke-width="2.4" stroke-linecap="round"></path>
+<text x="200" y="297">Chapter 4, the hard one</text>
+<rect x="170" y="322" width="18" height="18" fill="none" stroke="#565C40" stroke-width="1.5"></rect>
+<text x="200" y="337">Chapter 5</text>
+</g>
+<text x="170" y="410" font-family="Caveat, cursive" font-size="22" fill="#782F40" transform="rotate(-3 170 410)">saved, just now</text>
+<g>
+<rect x="688" y="300" width="30" height="130" fill="#782F40"></rect>
+<rect x="722" y="280" width="26" height="150" fill="#747B58"></rect>
+<rect x="752" y="310" width="36" height="120" fill="#FFFCF5" stroke="#D9D0BD"></rect>
+<rect x="792" y="290" width="22" height="140" fill="#292622"></rect>
+<g class="slot">
+<rect x="818" y="296" width="34" height="134" fill="#B9A98A"></rect>
+<text x="0" y="0" transform="translate(840 418) rotate(-90)" font-family="Fraunces, Georgia, serif" font-size="13" fill="#292622">Reading list</text>
+</g>
+<rect x="670" y="430" width="230" height="12" fill="#4A3B2E"></rect>
+<rect x="678" y="442" width="214" height="6" fill="#2F261E"></rect>
+<text x="690" y="250" font-family="Caveat, cursive" font-size="24" fill="#565C40">onto your shelf</text>
+</g>
+</svg>
