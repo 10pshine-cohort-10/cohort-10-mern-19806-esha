@@ -19,7 +19,7 @@ const router = createBrowserRouter([
       { path: '/login', element: <AuthPage mode="login" /> },
       { path: '/signup', element: <AuthPage mode="signup" /> },
       { path: '/shelf', element: <RequireAuth><BookshelfPage /></RequireAuth> },
-      { path: '/notes/new', element: <RequireAuth><Suspense fallback={studioFallback}><StudioPage key="new" /></Suspense></RequireAuth> },
+      { path: '/notes/new', element: <RequireAuth><Suspense fallback={studioFallback}><StudioPage /></Suspense></RequireAuth> },
       { path: '/notes/:id', element: <RequireAuth><Suspense fallback={studioFallback}><StudioPage /></Suspense></RequireAuth> },
       { path: '/profile', element: <RequireAuth><ProfilePage /></RequireAuth> },
       { path: '*', element: <Navigate to="/" replace /> },
