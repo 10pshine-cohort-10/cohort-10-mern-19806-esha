@@ -15,6 +15,16 @@ export class ApiError extends Error {
 
 type Method = 'GET' | 'POST' | 'PUT' | 'DELETE';
 
+/** Requests where a 401 is a normal answer, not a sign that the session has ended. */
+const AUTH_PATHS = new Set(['/auth/login', '/auth/signup', '/auth/me']);
+
+let onUnauthorized: (() => void) | null = null;
+
+/** The auth provider registers here so an ended session anywhere in the app logs the user out. */
+export function setUnauthorizedHandler(handler: (() => void) | null): void {
+  onUnauthorized = handler;
+}
+
 export async function request<T>(method: Method, path: string, body?: unknown): Promise<T> {
   let res: Response;
   try {
@@ -33,6 +43,7 @@ export async function request<T>(method: Method, path: string, body?: unknown): 
   }
   const data = await res.json().catch(() => null);
   if (!res.ok) {
+    if (res.status === 401 && !AUTH_PATHS.has(path)) onUnauthorized?.();
     const err = data?.error;
     throw new ApiError(res.status, err?.code ?? 'UNKNOWN', err?.message ?? 'Something went wrong', err?.details);
   }

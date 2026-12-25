@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { ApiError } from '../../api/http';
 import { Logo } from '../../components/Logo';
 import { useAuth } from '../auth/AuthContext';
 import type { NoteSummary } from '../../api/types';
@@ -24,9 +26,16 @@ export function Sidebar({ allNotes, view }: Readonly<SidebarProps>) {
   const isActive = (v: ShelfView) =>
     view?.kind === v.kind && (v.kind !== 'shelf' || (view.kind === 'shelf' && view.name === v.name));
 
+  const [logoutError, setLogoutError] = useState<string | null>(null);
+
   async function onLogout() {
-    await logout();
-    navigate('/', { replace: true });
+    setLogoutError(null);
+    try {
+      await logout();
+      navigate('/', { replace: true });
+    } catch (e) {
+      setLogoutError(e instanceof ApiError ? `Could not log out: ${e.message}` : 'Could not log out. Please try again');
+    }
   }
 
   return (
@@ -64,6 +73,7 @@ export function Sidebar({ allNotes, view }: Readonly<SidebarProps>) {
           <p>{user?.name}</p>
           <Link to="/profile" style={{ fontSize: 13 }}>Profile</Link>{' · '}
           <button type="button" className="linkish" onClick={onLogout}>Log out</button>
+          {logoutError ? <p className="field-error" role="alert">{logoutError}</p> : null}
         </div>
       </div>
     </aside>
