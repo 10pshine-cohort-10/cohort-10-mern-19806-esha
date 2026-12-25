@@ -2,11 +2,35 @@ import { z } from 'zod';
 
 const MAX_DOC_BYTES = 500_000;
 
-/** A TipTap document: we only check its outer shape and size, TipTap owns the rest. */
+const MAX_DEPTH = 30;
+
+interface Node {
+  type: string;
+  text?: string;
+  content?: Node[];
+}
+
+/**
+ * One TipTap node. We check the fields our code reads (type, text, content), all the way down,
+ * and let TipTap keep its own extra fields such as attrs and marks.
+ */
+const nodeSchema: z.ZodType<Node> = z.lazy(() =>
+  z
+    .object({
+      type: z.string().min(1).max(50),
+      text: z.string().optional(),
+      content: z.array(nodeSchema).optional(),
+    })
+    .passthrough(),
+);
+
+const depthOf = (n: Node): number => 1 + Math.max(0, ...(n.content ?? []).map(depthOf));
+
 const docSchema = z
-  .object({ type: z.literal('doc'), content: z.array(z.record(z.string(), z.unknown())).default([]) })
+  .object({ type: z.literal('doc'), content: z.array(nodeSchema).default([]) })
   .passthrough()
-  .refine((doc) => JSON.stringify(doc).length <= MAX_DOC_BYTES, 'Note is too large');
+  .refine((doc) => JSON.stringify(doc).length <= MAX_DOC_BYTES, 'Note is too large')
+  .refine((doc) => depthOf(doc as Node) <= MAX_DEPTH, 'Note is nested too deeply');
 
 export const paperStyleSchema = z.enum(['lined', 'dotted', 'grid', 'blank']);
 
@@ -21,10 +45,10 @@ const fields = {
 export const createNoteSchema = z.object(fields).partial().strict();
 
 export const updateNoteSchema = z
-  .object(fields)
+  .object({ ...fields, expectedVersion: z.number().int().positive() })
   .partial()
   .strict()
-  .refine((v) => Object.keys(v).length > 0, 'Send at least one field to update');
+  .refine((v) => Object.keys(v).some((k) => k !== 'expectedVersion'), 'Send at least one field to update');
 
 export const noteIdParams = z.object({ id: z.string().uuid('Note not found') });
 

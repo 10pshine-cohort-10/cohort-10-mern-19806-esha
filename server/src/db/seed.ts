@@ -1,5 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import bcrypt from 'bcryptjs';
+import type { PoolClient } from 'pg';
 import { pool } from './pool';
 import { createUserRepository } from '../repositories/userRepository';
 import { createNoteService } from '../services/noteService';
@@ -24,14 +25,29 @@ const task = (text: string, checked: boolean) => ({
 });
 
 async function seed() {
-  const users = createUserRepository(pool);
-  const existing = await users.findByEmail(DEMO.email);
+  const existing = await createUserRepository(pool).findByEmail(DEMO.email);
   if (existing) {
     console.log(`Demo user already exists: ${DEMO.email}`);
     return;
   }
+  // The user and all their notes are created together: if anything fails, nothing is kept and seed can run again.
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    await seedDemo(client);
+    await client.query('COMMIT');
+  } catch (err) {
+    await client.query('ROLLBACK');
+    throw err;
+  } finally {
+    client.release();
+  }
+}
+
+async function seedDemo(db: PoolClient) {
+  const users = createUserRepository(db);
   const user = await users.create({ ...DEMO, passwordHash: await bcrypt.hash(DEMO.password, 12) });
-  const notes = createNoteService(createNoteRepository(pool));
+  const notes = createNoteService(createNoteRepository(db));
   await notes.create(user.id, {
     title: 'Lisbon to Porto',
     shelf: 'Travel',
