@@ -1,7 +1,7 @@
 import { expect } from 'chai';
 import request from 'supertest';
 import { createApp } from '../../src/app';
-import { resetDatabase } from '../helpers/db';
+import { pool, resetDatabase } from '../helpers/db';
 
 const app = createApp({ bcryptRounds: 4, authRateLimit: 1000 });
 const doc = (text: string) => ({ type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text }] }] });
@@ -68,6 +68,33 @@ describe('notes routes', () => {
     expect((await a.get('/api/notes?search=100%25')).body.notes).to.have.length(1);
     expect((await a.get('/api/notes?favorite=true')).body.notes[0].title).to.equal('Trip to Porto');
     expect((await a.get('/api/notes?shelf=Home')).body.notes[0].title).to.equal('Groceries');
+  });
+
+  it('stops two tabs from overwriting each other', async () => {
+    const a = await loggedIn('a@margin.app');
+    const { body } = await a.post('/api/notes').send({ title: 'Plan' });
+    expect(body.note.version).to.equal(1);
+    const first = await a.put(`/api/notes/${body.note.id}`).send({ title: 'Tab one', expectedVersion: 1 });
+    expect(first.status).to.equal(200);
+    expect(first.body.note.version).to.equal(2);
+    const second = await a.put(`/api/notes/${body.note.id}`).send({ title: 'Tab two', expectedVersion: 1 });
+    expect(second.status).to.equal(409);
+    expect(second.body.error.code).to.equal('CONFLICT');
+  });
+
+  it('lists more than 500 notes without cutting any off', async () => {
+    const a = await loggedIn('a@margin.app');
+    const userId = (await a.get('/api/auth/me')).body.user.id;
+    await pool.query(
+      `INSERT INTO notes (user_id, title) SELECT $1, 'Note ' || g FROM generate_series(1, 501) g`, [userId],
+    );
+    expect((await a.get('/api/notes')).body.notes).to.have.length(501);
+  });
+
+  it('answers malformed note content with 400, not 500', async () => {
+    const a = await loggedIn('a@margin.app');
+    const res = await a.post('/api/notes').send({ content: { type: 'doc', content: [{ type: 'paragraph', content: 'oops' }] } });
+    expect(res.status).to.equal(400);
   });
 
   it('rejects bad note input and unknown fields', async () => {
