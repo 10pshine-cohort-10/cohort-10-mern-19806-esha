@@ -12,7 +12,7 @@ A writing studio for your notes, with real paper feel.</p>
   <img alt="Node.js" src="https://img.shields.io/badge/Node.js-Express-747B58?style=flat-square">
   <img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL-18-292622?style=flat-square">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-5A2230?style=flat-square">
-  <img alt="Tests" src="https://img.shields.io/badge/tests-67%20passing-FFD23F?style=flat-square">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-89%20passing-FFD23F?style=flat-square">
 </p>
 
 ![margin. landing page](docs/screenshots/landing.png)
@@ -48,6 +48,7 @@ that is only yours, and find any page in a second.
 * Templates: daily journal, meeting notes, trip plan, grocery list, study plan
 * Shelves, favourites and search across every page
 * Save with the button or Ctrl + S, with a warning before leaving unsaved changes
+* Two tabs cannot silently overwrite the same note: the older one is told to reload
 
 **Security**
 * Sign up, log in and log out with a JWT in an httpOnly cookie
@@ -58,7 +59,7 @@ that is only yours, and find any page in a second.
 **Quality**
 * Pino logging for requests, responses, errors and user activity, with passwords, tokens and note text redacted
 * One global error handler with clear, friendly messages
-* 39 server tests (Mocha, Chai, Supertest) and 28 client tests (Jest, React Testing Library)
+* 52 server tests (Mocha, Chai, Supertest) and 37 client tests (Jest, React Testing Library)
 * SonarQube settings and CodeRabbit reviews on pull requests
 
 ## Tech stack
@@ -87,7 +88,7 @@ Each layer only talks to the one below it, and SQL lives only in the repositorie
 
 ## Run it on your computer (Windows, macOS or Linux)
 
-You need **Node.js 20 or newer** and **PostgreSQL**.
+You need **Node.js 22.18 or newer** (or 24) and **PostgreSQL**. Check with `node -v`.
 
 ### 1. Create the two databases
 
@@ -141,7 +142,7 @@ npm test              # server and client tests
 npm run coverage      # tests plus coverage reports (used by SonarQube)
 ```
 
-Current results: **server 39 passing**, **client 28 passing**.
+Current results: **server 52 passing**, **client 37 passing**.
 
 ## SonarQube
 

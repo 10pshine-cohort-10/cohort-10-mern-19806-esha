@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { notesApi, type NoteFilters } from '../../api/notes';
 import { ApiError } from '../../api/http';
@@ -36,41 +36,77 @@ export function BookshelfPage() {
   const [allNotes, setAllNotes] = useState<NoteSummary[]>([]);
   const [notes, setNotes] = useState<NoteSummary[] | null>(null);
   const [search, setSearch] = useState('');
-  const [error, setError] = useState<string | null>(null);
+  const [listError, setListError] = useState<string | null>(null);
+  const [favError, setFavError] = useState<string | null>(null);
+  const [pending, setPending] = useState<ReadonlySet<string>>(new Set());
+  const [reloadKey, setReloadKey] = useState(0);
   const debounced = useDebounced(search, 250);
 
   const favoriteOnly = view.kind === 'favorites';
   const shelfName = view.kind === 'shelf' ? view.name : undefined;
+  const viewKey = `${view.kind}:${shelfName ?? ''}`;
+  const viewKeyRef = useRef(viewKey);
+  viewKeyRef.current = viewKey;
   const filters: NoteFilters = useMemo(
     () => ({ search: debounced, favorite: favoriteOnly ? true : undefined, shelf: shelfName }),
     [debounced, favoriteOnly, shelfName],
   );
 
-  const loadAll = useCallback(() => notesApi.list().then(setAllNotes), []);
-
-  useEffect(() => {
-    loadAll().catch(() => undefined);
-  }, [loadAll]);
+  // Favourite values the server has confirmed. A list that was requested before the change
+  // can arrive after it, so every list is corrected with these before it is shown.
+  const confirmed = useRef(new Map<string, boolean>());
+  const reconcile = useCallback(
+    (list: NoteSummary[], onlyFavourites: boolean) => {
+      const fixed = list.map((n) => (confirmed.current.has(n.id) ? { ...n, isFavorite: confirmed.current.get(n.id)! } : n));
+      return onlyFavourites ? fixed.filter((n) => n.isFavorite) : fixed;
+    },
+    [],
+  );
 
   useEffect(() => {
     let alive = true;
-    notesApi.list(filters)
-      .then((list) => { if (alive) { setNotes(list); setError(null); } })
-      .catch((e) => { if (alive) setError(e instanceof ApiError ? e.message : 'Could not load your notes'); });
+    notesApi.list().then((list) => alive && setAllNotes(reconcile(list, false))).catch(() => undefined);
     return () => { alive = false; };
-  }, [filters]);
+  }, [reconcile, reloadKey]);
+
+  useEffect(() => {
+    let alive = true;
+    setListError(null);
+    notesApi
+      .list(filters)
+      .then((list) => { if (alive) setNotes(reconcile(list, !!filters.favorite)); })
+      .catch((e) => { if (alive) setListError(e instanceof ApiError ? e.message : 'Could not load your notes'); });
+    return () => { alive = false; };
+  }, [filters, reconcile, reloadKey]);
 
   async function toggleFavorite(note: NoteSummary) {
-    const next = !note.isFavorite;
-    const patch = (list: NoteSummary[]) => list.map((n) => (n.id === note.id ? { ...n, isFavorite: next } : n));
-    setNotes((l) => (l ? patch(l) : l));
-    setAllNotes(patch);
+    if (pending.has(note.id)) return; // one change per note at a time, so an older answer can never win
+    const before = note.isFavorite;
+    const next = !before;
+    const startedIn = viewKeyRef.current;
+    const setFav = (value: boolean) => (list: NoteSummary[]) => list.map((n) => (n.id === note.id ? { ...n, isFavorite: value } : n));
+
+    setPending((p) => new Set(p).add(note.id));
+    setNotes((l) => (l ? setFav(next)(l) : l));
+    setAllNotes(setFav(next));
     try {
       await notesApi.update(note.id, { isFavorite: next });
-      if (view.kind === 'favorites' && !next) setNotes((l) => l?.filter((n) => n.id !== note.id) ?? l);
-    } catch {
-      setError('Could not update the favourite. Please try again');
-      loadAll().catch(() => undefined);
+      confirmed.current.set(note.id, next);
+      setFavError(null);
+      // Only the Favourites view drops an unstarred note, and only if we are still on it.
+      if (!next && startedIn.startsWith('favorites') && viewKeyRef.current === startedIn) {
+        setNotes((l) => l?.filter((n) => n.id !== note.id) ?? l);
+      }
+    } catch (e) {
+      setNotes((l) => (l ? setFav(before)(l) : l));
+      setAllNotes(setFav(before));
+      setFavError(e instanceof ApiError ? e.message : 'Could not update the favourite. Please try again');
+    } finally {
+      setPending((p) => {
+        const copy = new Set(p);
+        copy.delete(note.id);
+        return copy;
+      });
     }
   }
 
@@ -93,7 +129,8 @@ export function BookshelfPage() {
           </div>
         </div>
 
-        {error ? <p className="alert" role="alert" style={{ marginTop: 24 }}>{error}</p> : null}
+        {favError ? <p className="alert" role="alert" style={{ marginTop: 24 }}>{favError}</p> : null}
+        {listError && notes !== null ? <p className="alert" role="alert" style={{ marginTop: 24 }}>{listError}</p> : null}
 
         <section className="shelf" aria-label="Shelf view">
           <div className="spines">
@@ -119,7 +156,13 @@ export function BookshelfPage() {
             <h2 id="list-title">{debounced ? `Results for “${debounced}”` : 'Recently written'}</h2>
             <p>{notes ? `${notes.length} ${notes.length === 1 ? 'note' : 'notes'}` : ''}</p>
           </div>
-          {notes === null ? (
+          {notes === null && listError ? (
+            <div className="empty" role="alert">
+              <p className="hand">we couldn’t open your shelf</p>
+              <p>{listError}</p>
+              <button type="button" className="btn btn-primary" style={{ marginTop: 12 }} onClick={() => setReloadKey((k) => k + 1)}>Try again</button>
+            </div>
+          ) : notes === null ? (
             <p className="empty">Loading your notes…</p>
           ) : notes.length === 0 ? (
             <div className="empty">
@@ -128,7 +171,7 @@ export function BookshelfPage() {
               {debounced ? null : <Link to="/notes/new" className="btn btn-pop" style={{ marginTop: 12 }}>Write your first note</Link>}
             </div>
           ) : (
-            notes.map((n) => <NoteRow key={n.id} note={n} onToggleFavorite={toggleFavorite} />)
+            notes.map((n) => <NoteRow key={n.id} note={n} onToggleFavorite={toggleFavorite} busy={pending.has(n.id)} />)
           )}
         </section>
       </main>

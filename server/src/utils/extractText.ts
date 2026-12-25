@@ -6,13 +6,14 @@ export interface DocNode {
   [key: string]: unknown;
 }
 
-const BLOCK_TYPES = new Set(['paragraph', 'heading', 'listItem', 'taskItem', 'blockquote', 'codeBlock']);
+/** Nodes whose children are pieces of one line of text, so they join with nothing in between. */
+const TEXT_BLOCKS = new Set(['paragraph', 'heading', 'codeBlock']);
 
 /** Turns a TipTap document into plain text, used for search and previews. */
 export function extractText(node: DocNode | undefined | null): string {
   if (!node) return '';
   if (typeof node.text === 'string') return node.text;
-  const children = (node.content ?? []).map(extractText);
-  const joined = children.join(BLOCK_TYPES.has(node.type ?? '') ? '' : ' ');
-  return joined.replace(/\s+/g, ' ').trim();
+  const children = Array.isArray(node.content) ? node.content.map(extractText) : [];
+  if (TEXT_BLOCKS.has(node.type ?? '')) return children.join('');
+  return children.filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
 }

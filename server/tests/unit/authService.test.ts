@@ -36,6 +36,13 @@ describe('authService', () => {
     await expectAppError(auth.signup({ name: 'B', email: 'A@x.com', password: 'secret123' }), 'EMAIL_TAKEN');
   });
 
+  it('turns a duplicate email caught by the database into EMAIL_TAKEN', async () => {
+    const repo = fakeUserRepository();
+    repo.create = async () => { throw Object.assign(new Error('duplicate key'), { code: '23505' }); };
+    const auth = createAuthService(repo, { jwtSecret: SECRET, bcryptRounds: 4 });
+    await expectAppError(auth.signup({ name: 'A', email: 'a@x.com', password: 'secret123' }), 'EMAIL_TAKEN');
+  });
+
   it('logs in with the right password', async () => {
     const { auth } = newService();
     await auth.signup({ name: 'A', email: 'a@x.com', password: 'secret123' });

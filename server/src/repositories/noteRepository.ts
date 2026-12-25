@@ -12,6 +12,7 @@ export interface NoteRecord {
   paperStyle: PaperStyle;
   shelf: string | null;
   isFavorite: boolean;
+  version: number;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -37,7 +38,8 @@ export interface NoteRepository {
   listByUser(userId: string, filters: NoteFilters): Promise<NoteSummary[]>;
   findForUser(userId: string, id: string): Promise<NoteRecord | null>;
   create(userId: string, data: NoteWrite): Promise<NoteRecord>;
-  update(userId: string, id: string, data: Partial<NoteWrite>): Promise<NoteRecord | null>;
+  /** Returns null when the note is not the user's, or when expectedVersion no longer matches. */
+  update(userId: string, id: string, data: Partial<NoteWrite>, expectedVersion?: number): Promise<NoteRecord | null>;
   delete(userId: string, id: string): Promise<boolean>;
 }
 
@@ -50,6 +52,7 @@ interface NoteRow {
   paper_style: PaperStyle;
   shelf: string | null;
   is_favorite: boolean;
+  version: number;
   created_at: Date;
   updated_at: Date;
 }
@@ -63,11 +66,12 @@ const toNote = (r: NoteRow): NoteRecord => ({
   paperStyle: r.paper_style,
   shelf: r.shelf,
   isFavorite: r.is_favorite,
+  version: r.version,
   createdAt: r.created_at,
   updatedAt: r.updated_at,
 });
 
-const ALL = 'id, user_id, title, content, content_text, paper_style, shelf, is_favorite, created_at, updated_at';
+const ALL = 'id, user_id, title, content, content_text, paper_style, shelf, is_favorite, version, created_at, updated_at';
 
 /** Maps our field names to column names. Only these columns can ever be updated. */
 const UPDATABLE: Record<keyof NoteWrite, string> = {
@@ -100,7 +104,7 @@ export function createNoteRepository(db: Queryable): NoteRepository {
         where.push(`shelf = $${params.length}`);
       }
       const { rows } = await db.query<NoteRow>(
-        `SELECT ${ALL} FROM notes WHERE ${where.join(' AND ')} ORDER BY updated_at DESC LIMIT 500`,
+        `SELECT ${ALL} FROM notes WHERE ${where.join(' AND ')} ORDER BY updated_at DESC`,
         params,
       );
       return rows.map((r) => {
@@ -123,7 +127,7 @@ export function createNoteRepository(db: Queryable): NoteRepository {
       return toNote(rows[0]);
     },
 
-    async update(userId, id, data) {
+    async update(userId, id, data, expectedVersion) {
       const sets: string[] = [];
       const params: unknown[] = [];
       for (const key of Object.keys(UPDATABLE) as (keyof NoteWrite)[]) {
@@ -133,9 +137,14 @@ export function createNoteRepository(db: Queryable): NoteRepository {
       }
       if (sets.length === 0) return this.findForUser(userId, id);
       params.push(id, userId);
+      const where = [`id = $${params.length - 1}`, `user_id = $${params.length}`];
+      if (expectedVersion !== undefined) {
+        params.push(expectedVersion);
+        where.push(`version = $${params.length}`);
+      }
       const { rows } = await db.query<NoteRow>(
-        `UPDATE notes SET ${sets.join(', ')}, updated_at = now()
-         WHERE id = $${params.length - 1} AND user_id = $${params.length} RETURNING ${ALL}`,
+        `UPDATE notes SET ${sets.join(', ')}, updated_at = now(), version = version + 1
+         WHERE ${where.join(' AND ')} RETURNING ${ALL}`,
         params,
       );
       return rows[0] ? toNote(rows[0]) : null;

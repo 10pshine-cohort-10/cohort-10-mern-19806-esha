@@ -5,6 +5,8 @@ import StarterKit from '@tiptap/starter-kit';
 import TaskList from '@tiptap/extension-task-list';
 import TaskItem from '@tiptap/extension-task-item';
 import { notesApi } from '../../api/notes';
+import { authApi } from '../../api/auth';
+import { useAuth } from '../auth/AuthContext';
 import { ApiError } from '../../api/http';
 import type { DocJSON, PaperStyle } from '../../api/types';
 import { LogoMark } from '../../components/Logo';
@@ -28,20 +30,42 @@ export function StudioPage() {
   const [state, setState] = useState<SaveState>('idle');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(!isNew);
+  const [loaded, setLoaded] = useState(isNew);
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const [toast, setToast] = useState<string | null>(null);
   const leavingRef = useRef(false);
+  const { user } = useAuth();
+  // Who this page belongs to. If another tab logs in as someone else, we must not save into their account.
+  const ownerRef = useRef(user?.id);
+  // Goes up on every edit, so a save only clears "unsaved" if nothing changed while it was saving.
+  const revisionRef = useRef(0);
+  // The note version this page is based on, so two tabs cannot silently overwrite each other.
+  const versionRef = useRef<number | undefined>(undefined);
+  // The note this page just created. Moving from /notes/new to its address must not reload it over new typing.
+  const createdIdRef = useRef<string | null>(null);
+  const markEdited = () => {
+    revisionRef.current += 1;
+    setDirty(true);
+  };
 
   const editor = useEditor({
     extensions: [StarterKit.configure({ heading: { levels: [1, 2, 3] } }), TaskList, TaskItem.configure({ nested: true })],
     content: EMPTY_DOC,
     editorProps: { attributes: { 'aria-label': 'Note text', class: 'ProseMirror' } },
-    onUpdate: () => setDirty(true),
+    onUpdate: () => markEdited(),
   });
 
-  // Load an existing note into the editor.
+  const editable = isNew || loaded;
   useEffect(() => {
-    if (isNew || !editor) return;
+    editor?.setEditable(editable, false);
+  }, [editor, editable]);
+
+  // Load an existing note into the editor. Editing stays locked until it arrives, so nothing typed is lost.
+  useEffect(() => {
+    if (isNew || !editor || id === createdIdRef.current) return;
     let alive = true;
+    setLoading(true);
+    setError(null);
     notesApi
       .get(id)
       .then((note) => {
@@ -51,12 +75,16 @@ export function StudioPage() {
         setShelf(note.shelf ?? '');
         setFavorite(note.isFavorite);
         editor.commands.setContent(note.content, { emitUpdate: false });
+        versionRef.current = note.version;
         setDirty(false);
+        setLoaded(true);
       })
-      .catch((e) => setError(e instanceof ApiError && e.status === 404 ? 'This note does not exist, or it is not yours.' : 'Could not open this note'))
+      .catch((e) => {
+        if (alive) setError(e instanceof ApiError && e.status === 404 ? 'This note does not exist, or it is not yours.' : 'Could not open this note');
+      })
       .finally(() => alive && setLoading(false));
     return () => { alive = false; };
-  }, [id, isNew, editor]);
+  }, [id, isNew, editor, loadAttempt]);
 
   const flash = (msg: string) => {
     setToast(msg);
@@ -65,8 +93,22 @@ export function StudioPage() {
 
   const save = useCallback(async () => {
     if (!editor || state === 'saving') return;
+    if (!isNew && !loaded) return; // never write over a note we have not loaded
     setState('saving');
     setError(null);
+    const revision = revisionRef.current;
+    try {
+      const me = await authApi.me();
+      if (ownerRef.current && me.id !== ownerRef.current) {
+        setState('error');
+        setError('You are now logged in as a different account (maybe in another tab). Reload this page before saving.');
+        return;
+      }
+    } catch (e) {
+      setState('error');
+      setError(e instanceof ApiError ? e.message : 'Could not check your login. Please try again');
+      return;
+    }
     const payload = {
       title: title.trim() || 'Untitled',
       content: editor.getJSON() as DocJSON,
@@ -75,14 +117,20 @@ export function StudioPage() {
       isFavorite: favorite,
     };
     try {
+      const stillSaved = () => setDirty(revisionRef.current !== revision);
       if (isNew) {
         const note = await notesApi.create(payload);
-        setDirty(false);
+        createdIdRef.current = note.id;
+        versionRef.current = note.version;
+        setLoaded(true);
+        stillSaved();
         leavingRef.current = true;
         navigate(`/notes/${note.id}`, { replace: true });
+        leavingRef.current = false;
       } else {
-        await notesApi.update(id, payload);
-        setDirty(false);
+        const note = await notesApi.update(id, { ...payload, expectedVersion: versionRef.current });
+        versionRef.current = note.version;
+        stillSaved();
       }
       setState('saved');
       flash('Saved to your shelf');
@@ -90,7 +138,7 @@ export function StudioPage() {
       setState('error');
       setError(e instanceof ApiError ? e.message : 'Could not save. Please try again');
     }
-  }, [editor, state, title, paper, shelf, favorite, isNew, id, navigate]);
+  }, [editor, state, title, paper, shelf, favorite, isNew, id, navigate, loaded]);
 
   // Ctrl + S / Cmd + S saves.
   useEffect(() => {
@@ -118,7 +166,7 @@ export function StudioPage() {
     else blocker.reset();
   }, [blocker]);
 
-  const touch = <T,>(setter: (v: T) => void) => (v: T) => { setter(v); setDirty(true); };
+  const touch = <T,>(setter: (v: T) => void) => (v: T) => { setter(v); markEdited(); };
 
   function applyTemplate(t: Template) {
     if (!editor) return;
@@ -127,7 +175,7 @@ export function StudioPage() {
     editor.commands.setContent(t.content);
     if (!title.trim()) setTitle(t.title);
     setPaper(t.paperStyle);
-    setDirty(true);
+    markEdited();
     editor.commands.focus('end');
   }
 
@@ -186,7 +234,7 @@ export function StudioPage() {
     ],
   ] : [];
 
-  const status = state === 'saving' ? 'Saving…' : dirty ? 'Unsaved changes' : isNew ? 'New page' : 'All changes saved';
+  const status = state === 'saving' ? 'Saving…' : !editable ? (loading ? 'Opening…' : 'Not opened') : dirty ? 'Unsaved changes' : isNew ? 'New page' : 'All changes saved';
 
   return (
     <div className="studio">
@@ -201,7 +249,7 @@ export function StudioPage() {
         </div>
         <div className="right">
           <button type="button" className="btn btn-ghost" onClick={() => navigate('/shelf')}>Cancel</button>
-          <button type="button" className="btn btn-primary" onClick={save} disabled={state === 'saving' || loading || (!dirty && !isNew)}>
+          <button type="button" className="btn btn-primary" onClick={save} disabled={state === 'saving' || !editable || (!dirty && !isNew)}>
             Save note
           </button>
         </div>
@@ -209,17 +257,22 @@ export function StudioPage() {
 
       <EditorToolbar groups={groups} />
 
-      {error ? <p className="alert" role="alert" style={{ maxWidth: 860, margin: '20px auto 0' }}>{error}</p> : null}
+      {error ? (
+        <p className="alert" role="alert" style={{ maxWidth: 860, margin: '20px auto 0' }}>
+          {error}{' '}
+          {!editable && !loading ? <button type="button" className="linkish" onClick={() => setLoadAttempt((n) => n + 1)}>Try again</button> : null}
+        </p>
+      ) : null}
 
       <div className="studio-body">
         <article className={`page paper-${paper}`} aria-busy={loading}>
           <label htmlFor="note-title" className="sr-only">Title</label>
           <input id="note-title" className="title-input" placeholder="Untitled page" maxLength={200}
-            value={title} onChange={(e) => touch(setTitle)(e.target.value)} />
+            value={title} onChange={(e) => touch(setTitle)(e.target.value)} disabled={!editable} />
           <EditorContent editor={editor} />
         </article>
 
-        <aside className="panel">
+        <aside className="panel" aria-disabled={!editable} style={editable ? undefined : { opacity: 0.55, pointerEvents: 'none' }}>
           <PaperPicker value={paper} onChange={touch(setPaper)} />
 
           <section aria-labelledby="templates-title">

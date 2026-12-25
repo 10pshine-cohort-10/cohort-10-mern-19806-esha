@@ -37,7 +37,16 @@ export function createAuthService(users: UserRepository, opts: AuthServiceOption
       const existing = await users.findByEmail(input.email);
       if (existing) throw new AppError(409, 'EMAIL_TAKEN', 'An account with this email already exists');
       const passwordHash = await bcrypt.hash(input.password, rounds);
-      const user = await users.create({ name: input.name.trim(), email: input.email, passwordHash });
+      let user: UserRecord;
+      try {
+        user = await users.create({ name: input.name.trim(), email: input.email, passwordHash });
+      } catch (err) {
+        // Two sign ups with the same email at the same moment: the database's unique index catches the second one.
+        if ((err as { code?: string }).code === '23505') {
+          throw new AppError(409, 'EMAIL_TAKEN', 'An account with this email already exists');
+        }
+        throw err;
+      }
       return { user: toPublicUser(user), token: issueToken(user) };
     },
 

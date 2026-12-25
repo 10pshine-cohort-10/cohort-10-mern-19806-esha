@@ -5,6 +5,7 @@ export type ErrorCode =
   | 'INVALID_CREDENTIALS'
   | 'NOT_FOUND'
   | 'EMAIL_TAKEN'
+  | 'CONFLICT'
   | 'TOO_MANY_REQUESTS'
   | 'INTERNAL_ERROR';
 

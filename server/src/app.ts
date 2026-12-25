@@ -46,7 +46,8 @@ export function createApp(opts: AppOptions = {}): Express {
 
   const app = express();
   app.disable('x-powered-by');
-  app.set('trust proxy', 1);
+  // Only trust X-Forwarded-For behind a known proxy, otherwise clients could fake their IP to dodge the rate limit.
+  app.set('trust proxy', env.TRUST_PROXY ? 1 : false);
   app.use(helmet());
   app.use(cors({ origin: env.CLIENT_ORIGIN.split(',').map((o) => o.trim()), credentials: true }));
   app.use(express.json({ limit: '1mb' }));

@@ -35,13 +35,15 @@ export function fakeNoteRepository(): NoteRepository & { rows: NoteRecord[] } {
       return mine(userId, id) ?? null;
     },
     async create(userId, data: NoteWrite) {
-      const note: NoteRecord = { id: randomUUID(), userId, createdAt: new Date(), updatedAt: new Date(), ...data };
+      const note: NoteRecord = { id: randomUUID(), userId, version: 1, createdAt: new Date(), updatedAt: new Date(), ...data };
       rows.push(note);
       return note;
     },
-    async update(userId, id, data) {
+    async update(userId, id, data, expectedVersion) {
       const note = mine(userId, id);
       if (!note) return null;
+      if (expectedVersion !== undefined && note.version !== expectedVersion) return null;
+      note.version += 1;
       for (const [k, v] of Object.entries(data)) if (v !== undefined) (note as unknown as Record<string, unknown>)[k] = v;
       return note;
     },

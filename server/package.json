@@ -15,7 +15,7 @@
     "coverage": "c8 --reporter=lcov --reporter=text-summary mocha"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22.18"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

@@ -8,6 +8,7 @@ export interface NoteInput {
   paperStyle?: PaperStyle;
   shelf?: string | null;
   isFavorite?: boolean;
+  expectedVersion?: number;
 }
 
 const EMPTY_DOC: DocNode = { type: 'doc', content: [] };
@@ -56,9 +57,13 @@ export function createNoteService(notes: NoteRepository) {
         data.content = input.content;
         data.contentText = extractText(input.content);
       }
-      const note = await notes.update(userId, id, data);
-      if (!note) throw notFound();
-      return note;
+      const note = await notes.update(userId, id, data, input.expectedVersion);
+      if (note) return note;
+      // Nothing changed: either the note is not this user's, or it was saved somewhere else first.
+      if (input.expectedVersion !== undefined && (await notes.findForUser(userId, id))) {
+        throw new AppError(409, 'CONFLICT', 'This note was changed somewhere else, for example in another tab. Reload it to see the latest version');
+      }
+      throw notFound();
     },
 
     async remove(userId: string, id: string) {

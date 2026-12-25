@@ -39,6 +39,30 @@ describe('noteService', () => {
     expect((await notes.get('owner', note.id)).title).to.equal('Private');
   });
 
+  it('refuses a save based on an old version with CONFLICT', async () => {
+    const notes = createNoteService(fakeNoteRepository());
+    const note = await notes.create('u1', { title: 'v1' });
+    await notes.update('u1', note.id, { title: 'from tab A', expectedVersion: 1 });
+    try {
+      await notes.update('u1', note.id, { title: 'from tab B', expectedVersion: 1 });
+      expect.fail('should conflict');
+    } catch (err) {
+      expect((err as AppError).code).to.equal('CONFLICT');
+    }
+    expect((await notes.get('u1', note.id)).title).to.equal('from tab A');
+  });
+
+  it('still answers 404, not CONFLICT, for someone else\'s note', async () => {
+    const notes = createNoteService(fakeNoteRepository());
+    const note = await notes.create('owner', {});
+    try {
+      await notes.update('intruder', note.id, { title: 'x', expectedVersion: 1 });
+      expect.fail('should fail');
+    } catch (err) {
+      expect((err as AppError).status).to.equal(404);
+    }
+  });
+
   it('removes a note for its owner', async () => {
     const repo = fakeNoteRepository();
     const notes = createNoteService(repo);

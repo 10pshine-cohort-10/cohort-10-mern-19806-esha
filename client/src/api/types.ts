@@ -26,6 +26,7 @@ export interface NoteSummary {
 
 export interface Note extends Omit<NoteSummary, 'preview'> {
   content: DocJSON;
+  version: number;
   contentText: string;
 }
 
@@ -35,4 +36,5 @@ export interface NoteInput {
   paperStyle?: PaperStyle;
   shelf?: string | null;
   isFavorite?: boolean;
+  expectedVersion?: number;
 }

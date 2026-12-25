@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { AuthProvider } from '../features/auth/AuthContext';
@@ -23,7 +23,58 @@ function renderShelf(list: NoteSummary[]) {
   return fetchMock;
 }
 
+function renderWith(handler: Parameters<typeof mockFetch>[0]) {
+  const fetchMock = mockFetch(handler);
+  render(<MemoryRouter><AuthProvider><BookshelfPage /></AuthProvider></MemoryRouter>);
+  return fetchMock;
+}
+
 describe('BookshelfPage', () => {
+  it('puts the star back and explains when saving a favourite fails', async () => {
+    renderWith((url, init) => {
+      if (url.endsWith('/auth/me')) return { status: 200, body: { user } };
+      if (init?.method === 'PUT') return { status: 500, body: { error: { code: 'INTERNAL_ERROR', message: 'Something went wrong on our side' } } };
+      return { status: 200, body: { notes } };
+    });
+    await userEvent.click(await screen.findByRole('button', { name: 'Add Groceries to favourites' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Something went wrong on our side');
+    expect(screen.getByRole('button', { name: 'Add Groceries to favourites' })).toBeInTheDocument();
+  });
+
+  it('shows a retry, not an endless loading message, when the shelf cannot load', async () => {
+    let fail = true;
+    renderWith((url) => {
+      if (url.endsWith('/auth/me')) return { status: 200, body: { user } };
+      return fail ? { status: 503 } : { status: 200, body: { notes } };
+    });
+    expect(await screen.findByText('we couldn’t open your shelf')).toBeInTheDocument();
+    expect(screen.queryByText('Loading your notes…')).not.toBeInTheDocument();
+    expect(screen.queryByText('a fresh, empty shelf')).not.toBeInTheDocument();
+    fail = false;
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(await screen.findByText('2 notes')).toBeInTheDocument();
+  });
+
+  it('locks the star while its change is being saved', async () => {
+    let release: () => void = () => undefined;
+    const fetchMock = jest.fn((input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      const reply = (status: number, body: unknown) => ({ ok: status < 300, status, json: async () => body }) as Response;
+      if (url.endsWith('/auth/me')) return Promise.resolve(reply(200, { user }));
+      if (init?.method === 'PUT') return new Promise<Response>((r) => { release = () => r(reply(200, { note: notes[1] })); });
+      return Promise.resolve(reply(200, { notes }));
+    });
+    globalThis.fetch = fetchMock as unknown as typeof fetch;
+    render(<MemoryRouter><AuthProvider><BookshelfPage /></AuthProvider></MemoryRouter>);
+    const star = await screen.findByRole('button', { name: 'Add Groceries to favourites' });
+    await userEvent.click(star);
+    const pressed = screen.getByRole('button', { name: 'Remove Groceries from favourites' });
+    expect(pressed).toBeDisabled();
+    release();
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Remove Groceries from favourites' })).toBeEnabled());
+    expect(fetchMock.mock.calls.filter(([, i]) => i?.method === 'PUT')).toHaveLength(1);
+  });
+
   it('greets the user and lists their notes with shelves in the sidebar', async () => {
     renderShelf(notes);
     expect(await screen.findByText(/, Esha$/)).toBeInTheDocument();

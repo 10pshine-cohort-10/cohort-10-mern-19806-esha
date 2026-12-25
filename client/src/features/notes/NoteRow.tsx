@@ -5,6 +5,8 @@ import { friendlyDate } from '../../lib/format';
 interface NoteRowProps {
   note: NoteSummary;
   onToggleFavorite: (note: NoteSummary) => void;
+  /** True while a favourite change for this note is being saved. */
+  busy?: boolean;
 }
 
 export function StarIcon({ filled }: Readonly<{ filled: boolean }>) {
@@ -16,7 +18,7 @@ export function StarIcon({ filled }: Readonly<{ filled: boolean }>) {
   );
 }
 
-export function NoteRow({ note, onToggleFavorite }: Readonly<NoteRowProps>) {
+export function NoteRow({ note, onToggleFavorite, busy = false }: Readonly<NoteRowProps>) {
   return (
     <div className="note-row">
       <Link to={`/notes/${note.id}`} className="note-link">
@@ -27,7 +29,7 @@ export function NoteRow({ note, onToggleFavorite }: Readonly<NoteRowProps>) {
         </span>
         {note.shelf ? <span className="note-shelf">{note.shelf}</span> : null}
       </Link>
-      <button type="button" className="star" onClick={() => onToggleFavorite(note)}
+      <button type="button" className="star" onClick={() => onToggleFavorite(note)} disabled={busy}
         aria-pressed={note.isFavorite} aria-label={note.isFavorite ? `Remove ${note.title} from favourites` : `Add ${note.title} to favourites`}>
         <StarIcon filled={note.isFavorite} />
       </button>
